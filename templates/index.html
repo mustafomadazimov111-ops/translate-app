@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Translate App 🌊</title>
+  <style>
+    /* Suv to‘lqinli fon */
+    body {
+      font-family: "Poppins", sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #a5f3fc, #38bdf8, #0ea5e9);
+      background-size: 400% 400%;
+      animation: gradientMove 10s ease infinite;
+    }
+
+    @keyframes gradientMove {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    /* Harakatlanuvchi suv qatlamlari */
+    .wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 100%;
+      opacity: 0.4;
+      animation: waveMove 10s linear infinite;
+      z-index: 0;
+    }
+
+    .wave:nth-child(2) {
+      background: rgba(255, 255, 255, 0.25);
+      animation-delay: -5s;
+      opacity: 0.3;
+    }
+
+    @keyframes waveMove {
+      0% {transform: translateX(0);}
+      100% {transform: translateX(-50%);}
+    }
+
+    /* Shaffof oynali konteyner */
+    .container {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(15px);
+      padding: 30px;
+      width: 600px;
+      text-align: center;
+      color: #f0f9ff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #e0f2fe;
+      text-shadow: 0 0 6px rgba(255,255,255,0.5);
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      resize: none;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.3);
+      color: #083344;
+      font-weight: 500;
+    }
+
+    select, button {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      background: rgba(255,255,255,0.25);
+      color: #083344;
+      margin-top: 8px;
+      backdrop-filter: blur(10px);
+      appearance: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white;
+      border: none;
+      transition: 0.25s;
+      font-weight: 600;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    }
+
+    .loader {
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      display: none;
+      margin: 10px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .output {
+      margin-top: 15px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 15px;
+      white-space: pre-wrap;
+      color: #083344;
+      font-weight: 500;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .read-btn, .copy-btn {
+      position: absolute;
+      top: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: white;
+      transition: 0.2s;
+    }
+
+    .read-btn {
+      right: 10px;
+      background: rgba(56,189,248,0.8);
+    }
+    .read-btn:hover {
+      background: #0ea5e9;
+    }
+
+    .copy-btn {
+      right: 55px;
+      background: rgba(34,197,94,0.8);
+    }
+    .copy-btn:hover {
+      background: #16a34a;
+    }
+
+    .flag {
+      font-size: 18px;
+      margin-right: 4px;
+    }
+
+    .select-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Fon to‘lqinlari -->
+  <div class="wave"></div>
+  <div class="wave"></div>
+
+  <div class="container">
+    <h2>🌊 Translate App</h2>
+
+    <form method="POST" onsubmit="showLoader()">
+      <textarea name="text" placeholder="Matn kiriting...">{{ input_text }}</textarea><br>
+
+      <div class="select-row">
+        <label>
+          <span class="flag">
+            {% if source_lang == "uz" %}🇺🇿{% elif source_lang == "ru" %}🇷🇺{% elif source_lang == "tr" %}🇹🇷{% elif source_lang == "en" %}🇺🇸{% else %}🌐{% endif %}
+          </span>
+          <select name="source_lang">
+            <option value="auto" {% if source_lang=="auto" %}selected{% endif %}>Auto</option>
+            <option value="uz" {% if source_lang=="uz" %}selected{% endif %}>Uzbek 🇺🇿</option>
+            <option value="en" {% if source_lang=="en" %}selected{% endif %}>English 🇺🇸</option>
+            <option value="ru" {% if source_lang=="ru" %}selected{% endif %}>Russian 🇷🇺</option>
+            <option value="tr" {% if source_lang=="tr" %}selected{% endif %}>Turkish 🇹🇷</option>
+          </select>
+        </label>
+
+        <span style="font-size:18px;">➡️</span>
+
+        <label>
+          <span class="flag">
+            {% if target_lang == "uz" %}🇺🇿{% elif target_lang == "ru" %}🇷🇺{% elif target_lang == "tr" %}🇹🇷{% elif target_lang == "en" %}🇺🇸{% else %}🌐{% endif %}
+          </span>
+          <select name="target_lang">
+            <option value="en" {% if target_lang=="en" %}selected{% endif %}>English 🇺🇸</option>
+            <option value="uz" {% if target_lang=="uz" %}selected{% endif %}>Uzbek 🇺🇿</option>
+            <option value="ru" {% if target_lang=="ru" %}selected{% endif %}>Russian 🇷🇺</option>
+            <option value="tr" {% if target_lang=="tr" %}selected{% endif %}>Turkish 🇹🇷</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit">Tarjima qilish</button>
+      <div class="loader" id="loader"></div>
+    </form>
+
+    {% if translated_text %}
+      <div class="output" id="outputBox">
+        {{ translated_text }}
+        <button class="copy-btn" onclick="copyText()">📋</button>
+        <button class="read-btn" onclick="readText()">🔊</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    function showLoader() {
+      document.getElementById("loader").style.display = "block";
+    }
+
+    function readText() {
+      const text = document.getElementById("outputBox").innerText;
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-US";
+      window.speechSynthesis.speak(speech);
+    }
+
+    function copyText() {
+      const text = document.getElementById("outputBox").innerText;
+      navigator.clipboard.writeText(text);
+      alert("✅ Tarjima nusxalandi!");
+    }
+  </script>
+</body>
+</html>
